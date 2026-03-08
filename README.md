@@ -1,26 +1,35 @@
 # PDF Export Microservice
 
-A lightweight, asynchronous microservice built with Python, FastAPI, and Playwright. This service takes a target URL and converts the fully rendered web page into a formatted PDF document.
+A lightweight, asynchronous microservice built with Python, FastAPI, and Playwright. This service generates formatted PDF documents from web applications by accepting raw HTML payloads and rendering them via a headless Chromium browser.
 
 ## Features
 
 * **Asynchronous Processing:** Built on FastAPI for high-performance concurrent requests.
 
-* **Exact Visual Rendering:** Utilizes Playwright and headless Chromium to capture pages exactly as they are displayed, including CSS backgrounds and dynamic elements.
+* **Authenticated Context Support:** Accepts raw HTML strings alongside a base URL to bypass login screens and capture session-specific views accurately.
 
-* **RESTful API:** Clean endpoint design accepting JSON payloads.
+* **Exact Visual Rendering:** Utilizes Playwright to capture pages exactly as they are displayed, preserving CSS backgrounds, grid layouts, and dynamic elements.
+
+* **Cross-Origin Resource Sharing (CORS):** Includes pre-configured middleware to accept secure POST requests from external frontend applications like Flask or React.
+
+## Requirements
+
+* Python 3.x
+* FastAPI
+* Uvicorn
+* Playwright
+* Pydantic
 
 ## Installation
 
-1. Clone the repository.
+1. Clone the repository and navigate to the microservice directory.
+2. Install the required Python dependencies:
 
-2. Install the Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-3. Install the Playwright browser binaries:
+3. Install the Playwright Chromium binaries:
 
     ```Bash
     playwright install chromium
@@ -28,16 +37,35 @@ A lightweight, asynchronous microservice built with Python, FastAPI, and Playwri
 
 ## Usage
 
-Start the development server:
+Start the local development server:
 
 ```Bash
-python pdf_service.py
+python main.py
 ```
 
-Send a POST request to /api/v1/export with the following JSON body:
+The service will run on `http://0.0.0.0:8000`.
+
+### API Reference
+
+**Endpoint**: `POST /api/v1/export`
+
+### Required Headers
+
+* `Content-Type: application/json`
+
+* `Accept: application/pdf`
+
+### Request Body (JSON)
+
+The endpoint requires both the base URL (to properly load relative assets like images or stylesheets) and the fully rendered HTML string.
 
 ```JSON
 {
-  "url": "[https://example.com](https://example.com)"
+  "url": "http://localhost:5000/my_weekly_plan",
+  "html": "<!DOCTYPE html><html><head>...</head><body>...</body></html>"
 }
 ```
+
+### Response
+
+Returns a raw binary PDF file (`application/pdf`) styled with A4 dimensions and half-inch margins.
